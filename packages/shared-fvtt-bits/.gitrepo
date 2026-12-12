@@ -1,0 +1,12 @@
+; DO NOT EDIT (unless you know what you are doing)
+;
+; This subdirectory is a git "subrepo", and this file is maintained by the
+; git-subrepo command. See https://github.com/ingydotnet/git-subrepo#readme
+;
+[subrepo]
+	remote = git@github.com:lumphammer/shared-fvtt-bits.git
+	branch = main
+	commit = 6d07cd51300abecdd73c2c57c33dc801e24b049e
+	parent = 5b89c35fae204a9baa64216649f3f2165fa90ca6
+	method = merge
+	cmdver = 0.4.9
