@@ -50,13 +50,17 @@ The default is `{world_name}`. Try `{world_name} — {user_name} @ {server_host}
 
 ## Customising the tab icon
 
-Under **Game Settings → World Tab Title → Favicon**, choose a D20 preview, use the file picker to select your own image, or choose the Foundry icon to restore the default. Save the settings to apply your choice.
+- Open **Game Settings → World Tab Title → Favicon**
+- Choose a D20 preview or use the file picker to select your own image
+- Choose the Foundry icon to restore the default.
+
+Save the settings to apply your choice.
 
 ## API for systems, modules, and macros
 
 ### Add a favicon preset
 
-Listen for `worldTabTitleReady` from your system or module script. It fires once per client when World Tab Title is enabled and has applied the saved world settings.
+Listen for the hook `worldTabTitleReady` in your system or module script. It fires when the World Tab Title module is enabled and has finished applying its settings.
 
 ```js
 Hooks.once("worldTabTitleReady", (api) => {
@@ -68,7 +72,7 @@ Hooks.once("worldTabTitleReady", (api) => {
 });
 ```
 
-Use a unique ID prefixed with your package ID and an image path your Foundry clients can access, such as `systems/my-system/assets/lantern.svg` or `modules/my-module/icons/lantern.png`. Registering the same ID again replaces its label and path. Presets appear the next time the favicon settings render. The GM chooses which favicon to save.
+Use a unique ID prefixed with your package ID and an image path your Foundry clients can access, such as `systems/my-system/assets/lantern.svg` or `modules/my-module/icons/lantern.png`. Re-registering the same ID will replace its label and path.
 
 ### Change the world settings
 
@@ -82,10 +86,21 @@ if (api) {
 }
 ```
 
-Both methods use Foundry's world settings permissions and resolve to the saved value. The title format keeps resolving its placeholders as players change scenes. Call `setFavicon("")` to restore the default icon or `setTitleFormat("{world_name}")` to restore the default format.
+Note that these methods change the _saved_ title and favicon, so only users with permission to edit world settings can use them. If you just need to change the title or icon on a single client, you can do that directly without the help of a module.
+
+Call `setFavicon("")` to restore the default icon or `setTitleFormat("{world_name}")` to restore the default format.
 
 ## Local development
 
-Run `pnpm install` and `pnpm check`. To install the module locally, copy the contents of `build/` into `Data/modules/world-tab-title/` under your Foundry user data directory.
+Run `pnpm install` and `pnpm check`.
 
-To symlink the build instead, copy `foundryconfig_template.json` to `foundryconfig.json`, set `dataPath` to your Foundry user data directory, and run `pnpm run link`. Run `pnpm build` to refresh the linked files after changes.
+You can directly copy the the contents of `build/` into `Data/modules/world-tab-title/` under your Foundry user data directory, or you use the dev server:
+
+1. Copy `foundryconfig_template.json` to `foundryconfig.json`.
+2. Set `dataPath` to your Foundry user data directory.
+3. Set `url` to the address of your local foundry instance.
+4. Run `pnpm run link`. This will symlink your build folder into your Foundry instance's `Data/modules` folder.
+5. Restart your foundry instance so it picks up the new module.
+6. Run `pnpm dev` to launch the dev server. This will automatically reload whenever you modify the source.
+
+Run `pnpm build` to refresh the actual linked folder.
