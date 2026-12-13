@@ -80,7 +80,7 @@ Hooks.once("init", () => {
 
   game.settings.register(moduleId, faviconKey, {
     name: "Favicon",
-    hint: "Choose an image for the browser tab, or select Use Default and save.",
+    hint: "Choose an image or preset for the browser tab. Choose the Foundry icon to restore the default.",
     scope: "world",
     config: true,
     type: faviconField,
@@ -94,12 +94,23 @@ Hooks.on("renderSettingsConfig", (_application, element) => {
     element.querySelector<foundry.applications.elements.HTMLFilePickerElement>(
       `file-picker[name="${qualifiedFaviconKey}"]`,
     );
+  const fields = picker?.parentElement;
   if (
     !picker ||
-    picker.nextElementSibling?.matches(".world-tab-title-favicon-choice")
+    !fields ||
+    picker.nextElementSibling?.matches(".world-tab-title-favicon-presets")
   ) {
     return;
   }
+
+  fields.style.flexWrap = "wrap";
+  picker.style.flexBasis = "100%";
+  const presets = element.ownerDocument.createElement("div");
+  presets.className = "world-tab-title-favicon-presets";
+  presets.style.display = "flex";
+  presets.style.flex = "0 0 100%";
+  presets.style.flexWrap = "wrap";
+  presets.style.gap = "4px";
 
   const disabled =
     picker.hasAttribute("disabled") || picker.hasAttribute("readonly");
@@ -109,7 +120,10 @@ Hooks.on("renderSettingsConfig", (_application, element) => {
       path: `modules/${moduleId}/icons/d20_white.svg`,
     },
     { label: "Use D20 Pride", path: `modules/${moduleId}/icons/d20_pride.svg` },
-    { label: "Use D20 ScfFi", path: `modules/${moduleId}/icons/d20_scifi.svg` },
+    {
+      label: "Use D20 Sci-Fi",
+      path: `modules/${moduleId}/icons/d20_scifi.svg`,
+    },
     {
       label: "Use D20 Blight",
       path: `modules/${moduleId}/icons/d20_blight.svg`,
@@ -119,15 +133,27 @@ Hooks.on("renderSettingsConfig", (_application, element) => {
     const button = element.ownerDocument.createElement("button");
     button.className = "world-tab-title-favicon-choice";
     button.type = "button";
-    button.textContent = label;
+    button.setAttribute("aria-label", label);
+    button.title = label;
     button.disabled = disabled;
+    button.style.flex = "0 0 auto";
+
+    const preview = element.ownerDocument.createElement("img");
+    preview.src = path || "/icons/vtt.png";
+    preview.alt = "";
+    preview.width = 24;
+    preview.height = 24;
+    preview.style.objectFit = "contain";
+    button.append(preview);
+
     button.addEventListener("click", () => {
       picker.value = path;
       picker.dispatchEvent(new Event("change", { bubbles: true }));
     });
     return button;
   });
-  picker.after(...buttons);
+  presets.append(...buttons);
+  picker.after(presets);
 });
 
 Hooks.once("ready", () => {

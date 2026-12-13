@@ -204,17 +204,8 @@ export function createViteUserConfig({
           svgoConfig: {
             // these are plugins to *SVGO*
             plugins: [
-              {
-                name: "preset-default",
-                params: {
-                  overrides: {
-                    // SVGO strips the viewBox when it matches the width and
-                    // height, which stops the SVG scaling when we size it with
-                    // CSS. We always want to be able to size these things.
-                    removeViewBox: false,
-                  },
-                },
-              },
+              // SVGO 4 keeps the viewBox in its default preset.
+              "preset-default",
               // converts `style=color:red` to color=red
               {
                 name: "convertStyleToAttrs",

@@ -48,7 +48,7 @@ The default is `{world_name}`. Try `{world_name} — {user_name} @ {server_host}
 
 ## Customising the tab icon
 
-Under **Game Settings → World Tab Title → Favicon**, choose **Use D20** for the bundled icon, use the file picker to select your own image, or choose **Use Default** to restore Foundry’s icon. Save the settings to apply your choice.
+Under **Game Settings → World Tab Title → Favicon**, choose a D20 preview, use the file picker to select your own image, or choose the Foundry icon to restore the default. Save the settings to apply your choice.
 
 ## Local development
 

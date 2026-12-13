@@ -50,7 +50,31 @@ test("applies the title and favicon on ready, settings changes, and scene change
       },
     },
     createElement(tag) {
-      if (tag === "button") return new EventTarget();
+      if (tag === "button") {
+        return Object.assign(new EventTarget(), {
+          attributes: new Map(),
+          style: {},
+          setAttribute(name, value) {
+            this.attributes.set(name, value);
+          },
+          append(image) {
+            this.image = image;
+          },
+        });
+      }
+      if (tag === "img") return { style: {} };
+      if (tag === "div") {
+        return {
+          style: {},
+          children: [],
+          matches(selector) {
+            return selector === `.${this.className}`;
+          },
+          append(...children) {
+            this.children.push(...children);
+          },
+        };
+      }
       assert.equal(tag, "link");
       return {
         remove() {
@@ -122,17 +146,14 @@ test("applies the title and favicon on ready, settings changes, and scene change
   assert.deepEqual([...icons], [originalIcon]);
   assert.equal(originalIcon.href, "worlds/investigators/new.png");
 
-  const buttons = [];
   const picker = Object.assign(new EventTarget(), {
     value: values.get("favicon"),
     nextElementSibling: null,
+    parentElement: { style: {} },
+    style: {},
     hasAttribute: () => false,
-    after(...siblings) {
-      buttons.push(...siblings);
-      this.nextElementSibling = siblings[0];
-      for (const button of siblings) {
-        button.matches = (selector) => selector === `.${button.className}`;
-      }
+    after(sibling) {
+      this.nextElementSibling = sibling;
     },
   });
   const settingsElement = {
@@ -143,28 +164,50 @@ test("applies the title and favicon on ready, settings changes, and scene change
     },
   };
   hooks.get("renderSettingsConfig")(null, settingsElement);
-  const [d20, reset] = buttons;
-  assert.equal(d20.type, "button");
-  assert.equal(d20.textContent, "Use D20");
-  assert.equal(reset.type, "button");
-  assert.equal(reset.textContent, "Use Default");
+  const presets = picker.nextElementSibling;
+  assert.equal(picker.parentElement.style.flexWrap, "wrap");
+  assert.equal(picker.style.flexBasis, "100%");
+  assert.equal(presets.style.flex, "0 0 100%");
+  assert.equal(presets.style.flexWrap, "wrap");
+  const buttons = presets.children;
+  const whiteIconPath = "modules/world-tab-title/icons/d20_white.svg";
+  const [d20, , , , reset] = buttons;
+  assert.deepEqual(
+    buttons.map((button) => [
+      button.attributes.get("aria-label"),
+      button.image.src,
+    ]),
+    [
+      ["Use D20 White", whiteIconPath],
+      ["Use D20 Pride", "modules/world-tab-title/icons/d20_pride.svg"],
+      ["Use D20 Sci-Fi", "modules/world-tab-title/icons/d20_scifi.svg"],
+      ["Use D20 Blight", "modules/world-tab-title/icons/d20_blight.svg"],
+      ["Use Default", "/icons/vtt.png"],
+    ],
+  );
+  assert.ok(
+    buttons.every(
+      (button) => button.type === "button" && button.image.alt === "",
+    ),
+  );
   hooks.get("renderSettingsConfig")(null, settingsElement);
-  assert.deepEqual(buttons, [d20, reset]);
+  assert.equal(picker.nextElementSibling, presets);
+  assert.equal(buttons.length, 5);
   let changes = 0;
   picker.addEventListener("change", () => {
     changes++;
   });
   d20.dispatchEvent(new Event("click"));
-  assert.equal(picker.value, "modules/world-tab-title/icons/d20.svg");
+  assert.equal(picker.value, whiteIconPath);
   assert.equal(changes, 1);
   assert.equal(originalIcon.href, "worlds/investigators/new.png");
   saveSetting("favicon", picker.value);
-  assert.equal(originalIcon.href, "modules/world-tab-title/icons/d20.svg");
+  assert.equal(originalIcon.href, whiteIconPath);
 
   reset.dispatchEvent(new Event("click"));
   assert.equal(picker.value, "");
   assert.equal(changes, 2);
-  assert.equal(originalIcon.href, "modules/world-tab-title/icons/d20.svg");
+  assert.equal(originalIcon.href, whiteIconPath);
   saveSetting("favicon", picker.value);
   assert.deepEqual([...icons], [originalIcon]);
   assert.equal(originalIcon.href, defaultIconHref);
