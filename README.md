@@ -2,7 +2,7 @@
 
 A module for [Foundry VTT](https://foundryvtt.com/).
 
-Sets the browser tab title to the name of the current world. Optionally customize with other text and placeholders
+Sets the browser tab title to the name of the current world. Optionally customize with other text and placeholders.
 
 ## Installation
 
