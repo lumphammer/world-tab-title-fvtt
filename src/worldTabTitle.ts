@@ -10,7 +10,8 @@ const faviconField = new foundry.data.fields.FilePathField({
   initial: "",
 });
 
-let faviconLink: HTMLLinkElement | undefined;
+let faviconLink: HTMLLinkElement | null = null;
+let defaultFaviconHref = "icons/vtt.png";
 
 declare module "fvtt-types/configuration" {
   interface SettingConfig {
@@ -40,21 +41,25 @@ function updateTitle(format?: string) {
 }
 
 function updateFavicon(path: string) {
-  if (!path) {
-    faviconLink?.remove();
-    faviconLink = undefined;
-    return;
+  if (!faviconLink) {
+    if (!path) return;
+
+    faviconLink = document.head.querySelector<HTMLLinkElement>(
+      'link[rel~="icon"][href]',
+    );
+    if (faviconLink) {
+      defaultFaviconHref = faviconLink.href;
+    } else {
+      faviconLink = document.createElement("link");
+      faviconLink.rel = "icon";
+      faviconLink.href = path;
+      document.head.append(faviconLink);
+      return;
+    }
   }
 
-  if (faviconLink) {
-    faviconLink.href = path;
-    return;
-  }
-
-  faviconLink = document.createElement("link");
-  faviconLink.rel = "icon";
-  faviconLink.href = path;
-  document.head.append(faviconLink);
+  // Update the icon URL explicitly so the browser can refresh the current tab.
+  faviconLink.href = path || defaultFaviconHref;
 }
 
 Hooks.once("init", () => {
@@ -75,13 +80,38 @@ Hooks.once("init", () => {
 
   game.settings.register(moduleId, faviconKey, {
     name: "Favicon",
-    hint: "Choose an image for the browser tab. Clear the field to use the default icon.",
+    hint: "Choose an image for the browser tab, or select Use Default and save.",
     scope: "world",
     config: true,
     type: faviconField,
     default: "",
     onChange: updateFavicon,
   });
+});
+
+Hooks.on("renderSettingsConfig", (_application, element) => {
+  const picker =
+    element.querySelector<foundry.applications.elements.HTMLFilePickerElement>(
+      `file-picker[name="${qualifiedFaviconKey}"]`,
+    );
+  if (
+    !picker ||
+    picker.nextElementSibling?.matches(".world-tab-title-reset-favicon")
+  ) {
+    return;
+  }
+
+  const reset = element.ownerDocument.createElement("button");
+  reset.className = "world-tab-title-reset-favicon";
+  reset.type = "button";
+  reset.textContent = "Use Default";
+  reset.disabled =
+    picker.hasAttribute("disabled") || picker.hasAttribute("readonly");
+  reset.addEventListener("click", () => {
+    picker.value = "";
+    picker.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  picker.after(reset);
 });
 
 Hooks.once("ready", () => {

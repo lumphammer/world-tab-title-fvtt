@@ -5,7 +5,8 @@ test("applies the title and favicon on ready, settings changes, and scene change
   const hooks = new Map();
   const settings = new Map();
   const values = new Map([["favicon", "worlds/investigators/saved.png"]]);
-  const originalIcon = { rel: "icon", href: "/icons/favicon.ico" };
+  const defaultIconHref = "https://foundry.example/vtt/icons/vtt.png";
+  const originalIcon = { rel: "icon", href: defaultIconHref };
   const icons = new Set([originalIcon]);
 
   class FilePathField {
@@ -40,11 +41,16 @@ test("applies the title and favicon on ready, settings changes, and scene change
   const mockDocument = {
     title: "Foundry Virtual Tabletop",
     head: {
+      querySelector(selector) {
+        assert.equal(selector, 'link[rel~="icon"][href]');
+        return originalIcon;
+      },
       append(link) {
         icons.add(link);
       },
     },
     createElement(tag) {
+      if (tag === "button") return new EventTarget();
       assert.equal(tag, "link");
       return {
         remove() {
@@ -85,9 +91,8 @@ test("applies the title and favicon on ready, settings changes, and scene change
 
   hooks.get("ready")();
   assert.equal(document.title, "Investigators & Allies");
-  const customIcon = [...icons].at(-1);
-  assert.equal(customIcon.rel, "icon");
-  assert.equal(customIcon.href, "worlds/investigators/saved.png");
+  assert.deepEqual([...icons], [originalIcon]);
+  assert.equal(originalIcon.href, "worlds/investigators/saved.png");
 
   saveSetting(
     "format",
@@ -114,8 +119,40 @@ test("applies the title and favicon on ready, settings changes, and scene change
   assert.equal(document.title, "Investigators & Allies []");
 
   saveSetting("favicon", "worlds/investigators/new.png");
-  assert.deepEqual([...icons], [originalIcon, customIcon]);
-  assert.equal(customIcon.href, "worlds/investigators/new.png");
-  saveSetting("favicon", "");
   assert.deepEqual([...icons], [originalIcon]);
+  assert.equal(originalIcon.href, "worlds/investigators/new.png");
+
+  const picker = Object.assign(new EventTarget(), {
+    value: values.get("favicon"),
+    nextElementSibling: null,
+    hasAttribute: () => false,
+    after(button) {
+      this.nextElementSibling = button;
+      button.matches = (selector) => selector === `.${button.className}`;
+    },
+  });
+  const settingsElement = {
+    ownerDocument: mockDocument,
+    querySelector(selector) {
+      assert.equal(selector, 'file-picker[name="world-tab-title.favicon"]');
+      return picker;
+    },
+  };
+  hooks.get("renderSettingsConfig")(null, settingsElement);
+  const reset = picker.nextElementSibling;
+  assert.equal(reset.type, "button");
+  assert.equal(reset.textContent, "Use Default");
+  hooks.get("renderSettingsConfig")(null, settingsElement);
+  assert.equal(picker.nextElementSibling, reset);
+  let changed = false;
+  picker.addEventListener("change", () => {
+    changed = true;
+  });
+  reset.dispatchEvent(new Event("click"));
+  assert.equal(picker.value, "");
+  assert.equal(changed, true);
+  assert.equal(originalIcon.href, "worlds/investigators/new.png");
+  saveSetting("favicon", picker.value);
+  assert.deepEqual([...icons], [originalIcon]);
+  assert.equal(originalIcon.href, defaultIconHref);
 });
