@@ -96,22 +96,38 @@ Hooks.on("renderSettingsConfig", (_application, element) => {
     );
   if (
     !picker ||
-    picker.nextElementSibling?.matches(".world-tab-title-reset-favicon")
+    picker.nextElementSibling?.matches(".world-tab-title-favicon-choice")
   ) {
     return;
   }
 
-  const reset = element.ownerDocument.createElement("button");
-  reset.className = "world-tab-title-reset-favicon";
-  reset.type = "button";
-  reset.textContent = "Use Default";
-  reset.disabled =
+  const disabled =
     picker.hasAttribute("disabled") || picker.hasAttribute("readonly");
-  reset.addEventListener("click", () => {
-    picker.value = "";
-    picker.dispatchEvent(new Event("change", { bubbles: true }));
+  const buttons = [
+    {
+      label: "Use D20 White",
+      path: `modules/${moduleId}/icons/d20_white.svg`,
+    },
+    { label: "Use D20 Pride", path: `modules/${moduleId}/icons/d20_pride.svg` },
+    { label: "Use D20 ScfFi", path: `modules/${moduleId}/icons/d20_scifi.svg` },
+    {
+      label: "Use D20 Blight",
+      path: `modules/${moduleId}/icons/d20_blight.svg`,
+    },
+    { label: "Use Default", path: "" },
+  ].map(({ label, path }) => {
+    const button = element.ownerDocument.createElement("button");
+    button.className = "world-tab-title-favicon-choice";
+    button.type = "button";
+    button.textContent = label;
+    button.disabled = disabled;
+    button.addEventListener("click", () => {
+      picker.value = path;
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    return button;
   });
-  picker.after(reset);
+  picker.after(...buttons);
 });
 
 Hooks.once("ready", () => {

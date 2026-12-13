@@ -122,13 +122,17 @@ test("applies the title and favicon on ready, settings changes, and scene change
   assert.deepEqual([...icons], [originalIcon]);
   assert.equal(originalIcon.href, "worlds/investigators/new.png");
 
+  const buttons = [];
   const picker = Object.assign(new EventTarget(), {
     value: values.get("favicon"),
     nextElementSibling: null,
     hasAttribute: () => false,
-    after(button) {
-      this.nextElementSibling = button;
-      button.matches = (selector) => selector === `.${button.className}`;
+    after(...siblings) {
+      buttons.push(...siblings);
+      this.nextElementSibling = siblings[0];
+      for (const button of siblings) {
+        button.matches = (selector) => selector === `.${button.className}`;
+      }
     },
   });
   const settingsElement = {
@@ -139,19 +143,28 @@ test("applies the title and favicon on ready, settings changes, and scene change
     },
   };
   hooks.get("renderSettingsConfig")(null, settingsElement);
-  const reset = picker.nextElementSibling;
+  const [d20, reset] = buttons;
+  assert.equal(d20.type, "button");
+  assert.equal(d20.textContent, "Use D20");
   assert.equal(reset.type, "button");
   assert.equal(reset.textContent, "Use Default");
   hooks.get("renderSettingsConfig")(null, settingsElement);
-  assert.equal(picker.nextElementSibling, reset);
-  let changed = false;
+  assert.deepEqual(buttons, [d20, reset]);
+  let changes = 0;
   picker.addEventListener("change", () => {
-    changed = true;
+    changes++;
   });
+  d20.dispatchEvent(new Event("click"));
+  assert.equal(picker.value, "modules/world-tab-title/icons/d20.svg");
+  assert.equal(changes, 1);
+  assert.equal(originalIcon.href, "worlds/investigators/new.png");
+  saveSetting("favicon", picker.value);
+  assert.equal(originalIcon.href, "modules/world-tab-title/icons/d20.svg");
+
   reset.dispatchEvent(new Event("click"));
   assert.equal(picker.value, "");
-  assert.equal(changed, true);
-  assert.equal(originalIcon.href, "worlds/investigators/new.png");
+  assert.equal(changes, 2);
+  assert.equal(originalIcon.href, "modules/world-tab-title/icons/d20.svg");
   saveSetting("favicon", picker.value);
   assert.deepEqual([...icons], [originalIcon]);
   assert.equal(originalIcon.href, defaultIconHref);
