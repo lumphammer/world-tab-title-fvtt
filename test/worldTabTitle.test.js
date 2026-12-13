@@ -1,56 +1,121 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-test("applies the title format on ready and when the setting changes", async () => {
+test("applies the title and favicon on ready, settings changes, and scene changes", async () => {
   const hooks = new Map();
-  let formatSetting;
+  const settings = new Map();
+  const values = new Map([["favicon", "worlds/investigators/saved.png"]]);
+  const originalIcon = { rel: "icon", href: "/icons/favicon.ico" };
+  const icons = new Set([originalIcon]);
+
+  class FilePathField {
+    constructor(options) {
+      this.options = options;
+    }
+  }
 
   class Game {
     world = { id: "investigators", title: "Investigators & Allies" };
     user = { name: "Keeper $& {world_id}" };
     system = { title: "Trail of Cthulhu", version: "2.1.0" };
     version = "14.371";
+    scenes = { active: undefined, viewed: { name: "GM prep" } };
     settings = {
       register(namespace, key, config) {
         assert.equal(namespace, "world-tab-title");
-        assert.equal(key, "format");
-        formatSetting = config;
+        settings.set(key, config);
       },
       get(namespace, key) {
         assert.equal(namespace, "world-tab-title");
-        assert.equal(key, "format");
-        return formatSetting.default;
+        return values.get(key) ?? settings.get(key).default;
       },
     };
   }
 
-  globalThis.foundry = { Game };
+  function saveSetting(key, value) {
+    values.set(key, value);
+    settings.get(key).onChange(value);
+  }
+
+  const mockDocument = {
+    title: "Foundry Virtual Tabletop",
+    head: {
+      append(link) {
+        icons.add(link);
+      },
+    },
+    createElement(tag) {
+      assert.equal(tag, "link");
+      return {
+        remove() {
+          icons.delete(this);
+        },
+      };
+    },
+  };
+  globalThis.foundry = { Game, data: { fields: { FilePathField } } };
   globalThis.game = new Game();
-  globalThis.document = { title: "Foundry Virtual Tabletop" };
+  globalThis.document = mockDocument;
   globalThis.window = { location: { host: "localhost:30000" } };
   globalThis.Hooks = {
     once(event, callback) {
+      hooks.set(event, callback);
+    },
+    on(event, callback) {
       hooks.set(event, callback);
     },
   };
 
   await import("../src/worldTabTitle.ts");
   hooks.get("init")();
+  const formatSetting = settings.get("format");
   assert.equal(formatSetting.name, "Format");
   assert.equal(formatSetting.config, true);
   assert.equal(formatSetting.scope, "world");
   assert.equal(formatSetting.type, String);
   assert.equal(formatSetting.default, "{world_name}");
   assert.equal(document.title, "Foundry Virtual Tabletop");
+  const faviconSetting = settings.get("favicon");
+  assert.equal(faviconSetting.name, "Favicon");
+  assert.equal(faviconSetting.scope, "world");
+  assert.equal(faviconSetting.config, true);
+  assert.equal(faviconSetting.default, "");
+  assert.ok(faviconSetting.type instanceof FilePathField);
+  assert.deepEqual(faviconSetting.type.options.categories, ["IMAGE"]);
 
   hooks.get("ready")();
   assert.equal(document.title, "Investigators & Allies");
+  const customIcon = [...icons].at(-1);
+  assert.equal(customIcon.rel, "icon");
+  assert.equal(customIcon.href, "worlds/investigators/saved.png");
 
-  formatSetting.onChange(
+  saveSetting(
+    "format",
     "{world_name} ({world_id}) — {user_name} @ {server_host} — {system_name} {system_version} / FVTT {foundry_version} — {world_name} {unknown} {constructor}",
   );
   assert.equal(
     document.title,
     "Investigators & Allies (investigators) — Keeper $& {world_id} @ localhost:30000 — Trail of Cthulhu 2.1.0 / FVTT 14.371 — Investigators & Allies {unknown} {constructor}",
   );
+
+  saveSetting("format", "{world_name} [{scene_name}]");
+  assert.equal(document.title, "Investigators & Allies [GM prep]");
+  game.scenes.active = { name: "The Docks" };
+  hooks.get("createScene")();
+  assert.equal(document.title, "Investigators & Allies [GM prep]");
+  game.scenes.viewed = { name: "The Warehouse" };
+  hooks.get("canvasReady")();
+  assert.equal(document.title, "Investigators & Allies [The Warehouse]");
+  game.scenes.viewed.name = "The Old Warehouse";
+  hooks.get("updateScene")();
+  assert.equal(document.title, "Investigators & Allies [The Old Warehouse]");
+  game.scenes.viewed = undefined;
+  hooks.get("deleteScene")();
+  assert.equal(document.title, "Investigators & Allies []");
+
+  saveSetting("favicon", "worlds/investigators/new.png");
+  assert.deepEqual([...icons], [originalIcon, customIcon]);
+  assert.equal(customIcon.href, "worlds/investigators/new.png");
+  saveSetting("favicon", "");
+  assert.deepEqual([...icons], [originalIcon]);
 });

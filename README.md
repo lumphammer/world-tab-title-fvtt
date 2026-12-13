@@ -29,7 +29,7 @@ To change the tab title:
 2. Select **World Tab Title**
 3. Edit **Format**.
 
-The setting is saved per user in each world and takes effect when you save it.
+The setting applies to everyone in the world and takes effect when you save it.
 
 The default is `{world_name}`. Try `{world_name} — {user_name} @ {server_host}` to tell different logins and servers apart.
 
@@ -38,12 +38,17 @@ The default is `{world_name}`. Try `{world_name} — {user_name} @ {server_host}
 | `{world_name}`      | World title                     |
 | `{world_id}`        | World ID                        |
 | `{user_name}`       | Logged-in user's display name   |
+| `{scene_name}`      | Your currently viewed scene name |
 | `{system_name}`     | Game system title               |
 | `{system_version}`  | Game system version             |
 | `{foundry_version}` | Foundry VTT version             |
 | `{server_host}`     | Hostname and port, when present |
 
-Unknown placeholders appear as typed.
+`{scene_name}` updates when you open a scene or the scene you are viewing is renamed. It is empty when you are viewing no scene. Unknown placeholders appear as typed.
+
+## Customising the tab icon
+
+Under **Game Settings → World Tab Title**, use the file picker next to **Favicon** to select an image for the world. Save the settings to apply it. Clear the field and save to restore the default icon.
 
 ## Local development
 
