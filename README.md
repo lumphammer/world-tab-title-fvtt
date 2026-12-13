@@ -62,6 +62,8 @@ If you have a GitHub account, the best way to report a bug or make a feature req
 
 You can also find me on Discord (@n3dst4).
 
+Let me know if there's any more favicon styles you'd like me to add!
+
 ## AI Policy
 
 AI is used to generate some of the code and to rummage around in Foundry to find the best way of doing certain things. All human-readable text is written by hand. The included favicon alternatives were made by me, in Inkscape.
