@@ -50,3 +50,12 @@ Run `pnpm install` and `pnpm check`. To install the module locally, copy the con
 To symlink the build instead, copy `foundryconfig_template.json` to `foundryconfig.json`, set `dataPath` to your Foundry user data directory, and run `pnpm run link`. Run `pnpm build` to refresh the linked files after changes.
 
 For live reload, set `url` in `foundryconfig.json` to your running Foundry server, then run `pnpm dev` and open the world through the URL Vite prints (usually `http://localhost:40000`). With the module enabled, saving a source file reloads the game page.
+
+## Releases
+
+Set the same `X.Y` version in `package.json` and `public/module.json`. With Git and `jq` available, run one of these commands from the branch you want to release.
+
+- `pnpm do-prerelease` commits and pushes a `prerelease-vX.Y` tag.
+- `pnpm do-full-release` commits and pushes a `vX.Y` tag.
+
+The shared GitHub Actions workflow runs the checks and attaches the versioned manifest and module ZIP to the GitHub release. It publishes prereleases under `vX.Y` too, so use a new version when following a prerelease with a full release.

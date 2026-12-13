@@ -14,6 +14,8 @@
     "lint:fix": "pnpm run lint:check --fix",
     "format:check": "oxfmt --check src test public vite.config.ts tasks.ts",
     "format:fix": "oxfmt --write src test public vite.config.ts tasks.ts",
+    "do-prerelease": "./packages/shared-fvtt-bits/scripts/do-prerelease.sh",
+    "do-full-release": "./packages/shared-fvtt-bits/scripts/do-full-release.sh",
     "check": "pnpm run typecheck && pnpm test && pnpm run lint:check && pnpm run format:check && pnpm run build"
   },
   "devDependencies": {

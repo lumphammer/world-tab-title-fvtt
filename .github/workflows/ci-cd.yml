@@ -6,7 +6,7 @@ on:
 
 jobs:
   ci-cd:
-    uses: lumphammer/gh-actions/.github/workflows/ci-cd-reusable.yml@2026-06-08.3
+    uses: lumphammer/gh-actions/.github/workflows/ci-cd-reusable.yml@2026-10-02.1
     permissions:
       contents: write
     with:
