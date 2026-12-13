@@ -4,6 +4,8 @@ A module for [Foundry VTT](https://foundryvtt.com/).
 
 Sets the browser tab title to the name of the current world. Optionally customize with other text and placeholders.
 
+> ℹ️ This module only exists because of this daft wee issue that's been open on Foundry's issue tracker since December 2024: [#11899 Set the Title to be the name of the currently launched world](https://github.com/foundryvtt/foundryvtt/issues/11899).
+
 ## Installation
 
 Install the module in the usual way:
@@ -48,14 +50,3 @@ Unknown placeholders appear as typed.
 Run `pnpm install` and `pnpm check`. To install the module locally, copy the contents of `build/` into `Data/modules/world-tab-title/` under your Foundry user data directory.
 
 To symlink the build instead, copy `foundryconfig_template.json` to `foundryconfig.json`, set `dataPath` to your Foundry user data directory, and run `pnpm run link`. Run `pnpm build` to refresh the linked files after changes.
-
-For live reload, set `url` in `foundryconfig.json` to your running Foundry server, then run `pnpm dev` and open the world through the URL Vite prints (usually `http://localhost:40000`). With the module enabled, saving a source file reloads the game page.
-
-## Releases
-
-Set the same `X.Y` version in `package.json` and `public/module.json`. With Git and `jq` available, run one of these commands from the branch you want to release.
-
-- `pnpm do-prerelease` commits and pushes a `prerelease-vX.Y` tag.
-- `pnpm do-full-release` commits and pushes a `vX.Y` tag.
-
-The shared GitHub Actions workflow runs the checks and attaches the versioned manifest and module ZIP to the GitHub release. It publishes prereleases under `vX.Y` too, so use a new version when following a prerelease with a full release.
