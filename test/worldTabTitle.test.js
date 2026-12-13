@@ -1,13 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-test("applies the title and favicon on ready, settings changes, and scene changes", async () => {
+test("applies settings and scene changes and exposes the integration API", async () => {
   const hooks = new Map();
   const settings = new Map();
   const values = new Map([["favicon", "worlds/investigators/saved.png"]]);
   const defaultIconHref = "https://foundry.example/vtt/icons/vtt.png";
   const originalIcon = { rel: "icon", href: defaultIconHref };
   const icons = new Set([originalIcon]);
+  const worldTabTitle = { active: true };
+  let canConfigureSettings = true;
+
+  function saveSetting(key, value) {
+    values.set(key, value);
+    settings.get(key).onChange(value);
+  }
 
   class FilePathField {
     constructor(options) {
@@ -21,6 +28,7 @@ test("applies the title and favicon on ready, settings changes, and scene change
     system = { title: "Trail of Cthulhu", version: "2.1.0" };
     version = "14.371";
     scenes = { active: undefined, viewed: { name: "GM prep" } };
+    modules = new Map([["world-tab-title", worldTabTitle]]);
     settings = {
       register(namespace, key, config) {
         assert.equal(namespace, "world-tab-title");
@@ -30,12 +38,15 @@ test("applies the title and favicon on ready, settings changes, and scene change
         assert.equal(namespace, "world-tab-title");
         return values.get(key) ?? settings.get(key).default;
       },
+      set(namespace, key, value) {
+        assert.equal(namespace, "world-tab-title");
+        if (!canConfigureSettings) {
+          return Promise.reject(new Error("Permission denied"));
+        }
+        saveSetting(key, value);
+        return Promise.resolve(value);
+      },
     };
-  }
-
-  function saveSetting(key, value) {
-    values.set(key, value);
-    settings.get(key).onChange(value);
   }
 
   const mockDocument = {
@@ -94,6 +105,9 @@ test("applies the title and favicon on ready, settings changes, and scene change
     on(event, callback) {
       hooks.set(event, callback);
     },
+    callAll(event, ...args) {
+      hooks.get(event)?.(...args);
+    },
   };
 
   await import("../src/worldTabTitle.ts");
@@ -113,7 +127,27 @@ test("applies the title and favicon on ready, settings changes, and scene change
   assert.ok(faviconSetting.type instanceof FilePathField);
   assert.deepEqual(faviconSetting.type.options.categories, ["IMAGE"]);
 
+  assert.equal(worldTabTitle.api, undefined);
+  const lanternPath = "systems/investigator/icons/lantern.svg";
+  let readyCalls = 0;
+  Hooks.once("worldTabTitleReady", (api) => {
+    readyCalls++;
+    assert.equal(api, worldTabTitle.api);
+    assert.equal(document.title, "Investigators & Allies");
+    api.registerFavicon({
+      id: "investigator:lantern",
+      label: "Lantern",
+      path: lanternPath,
+    });
+    api.registerFavicon({
+      id: "investigator:lantern",
+      label: "Investigator Lantern",
+      path: lanternPath,
+    });
+  });
   hooks.get("ready")();
+  assert.equal(readyCalls, 1);
+  const { api } = worldTabTitle;
   assert.equal(document.title, "Investigators & Allies");
   assert.deepEqual([...icons], [originalIcon]);
   assert.equal(originalIcon.href, "worlds/investigators/saved.png");
@@ -127,7 +161,10 @@ test("applies the title and favicon on ready, settings changes, and scene change
     "Investigators & Allies (investigators) — Keeper $& {world_id} @ localhost:30000 — Trail of Cthulhu 2.1.0 / FVTT 14.371 — Investigators & Allies {unknown} {constructor}",
   );
 
-  saveSetting("format", "{world_name} [{scene_name}]");
+  assert.equal(
+    await api.setTitleFormat("{world_name} [{scene_name}]"),
+    "{world_name} [{scene_name}]",
+  );
   assert.equal(document.title, "Investigators & Allies [GM prep]");
   game.scenes.active = { name: "The Docks" };
   hooks.get("createScene")();
@@ -171,7 +208,7 @@ test("applies the title and favicon on ready, settings changes, and scene change
   assert.equal(presets.style.flexWrap, "wrap");
   const buttons = presets.children;
   const whiteIconPath = "modules/world-tab-title/icons/d20_white.svg";
-  const [d20, , , , reset] = buttons;
+  const [d20, , , , lantern, reset] = buttons;
   assert.deepEqual(
     buttons.map((button) => [
       button.attributes.get("aria-label"),
@@ -182,6 +219,7 @@ test("applies the title and favicon on ready, settings changes, and scene change
       ["Use D20 Pride", "modules/world-tab-title/icons/d20_pride.svg"],
       ["Use D20 Sci-Fi", "modules/world-tab-title/icons/d20_scifi.svg"],
       ["Use D20 Blight", "modules/world-tab-title/icons/d20_blight.svg"],
+      ["Investigator Lantern", lanternPath],
       ["Use Default", "/icons/vtt.png"],
     ],
   );
@@ -192,7 +230,7 @@ test("applies the title and favicon on ready, settings changes, and scene change
   );
   hooks.get("renderSettingsConfig")(null, settingsElement);
   assert.equal(picker.nextElementSibling, presets);
-  assert.equal(buttons.length, 5);
+  assert.equal(buttons.length, 6);
   let changes = 0;
   picker.addEventListener("change", () => {
     changes++;
@@ -204,11 +242,22 @@ test("applies the title and favicon on ready, settings changes, and scene change
   saveSetting("favicon", picker.value);
   assert.equal(originalIcon.href, whiteIconPath);
 
-  reset.dispatchEvent(new Event("click"));
-  assert.equal(picker.value, "");
+  lantern.dispatchEvent(new Event("click"));
+  assert.equal(picker.value, lanternPath);
   assert.equal(changes, 2);
   assert.equal(originalIcon.href, whiteIconPath);
-  saveSetting("favicon", picker.value);
+  assert.equal(await api.setFavicon(lanternPath), lanternPath);
+  assert.equal(originalIcon.href, lanternPath);
+
+  reset.dispatchEvent(new Event("click"));
+  assert.equal(picker.value, "");
+  assert.equal(changes, 3);
+  assert.equal(originalIcon.href, lanternPath);
+  assert.equal(await api.setFavicon(picker.value), "");
   assert.deepEqual([...icons], [originalIcon]);
+  assert.equal(originalIcon.href, defaultIconHref);
+
+  canConfigureSettings = false;
+  await assert.rejects(api.setFavicon(whiteIconPath), /Permission denied/);
   assert.equal(originalIcon.href, defaultIconHref);
 });

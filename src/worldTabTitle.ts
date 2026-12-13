@@ -9,6 +9,14 @@ const faviconField = new foundry.data.fields.FilePathField({
   blank: true,
   initial: "",
 });
+type FaviconChoice = { label: string; path: string };
+type WorldTabTitleApi = {
+  registerFavicon(preset: FaviconChoice & { id: string }): void;
+  setTitleFormat(format: string): Promise<string>;
+  setFavicon(path: string): Promise<string>;
+};
+
+const registeredFavicons = new Map<string, FaviconChoice>();
 
 let faviconLink: HTMLLinkElement | null = null;
 let defaultFaviconHref = "icons/vtt.png";
@@ -17,6 +25,14 @@ declare module "fvtt-types/configuration" {
   interface SettingConfig {
     [qualifiedFormatKey]: string;
     [qualifiedFaviconKey]: typeof faviconField;
+  }
+  interface ModuleConfig {
+    [moduleId]: { api?: WorldTabTitleApi };
+  }
+  namespace Hooks {
+    interface HookConfig {
+      worldTabTitleReady: (api: WorldTabTitleApi) => void;
+    }
   }
 }
 
@@ -128,6 +144,7 @@ Hooks.on("renderSettingsConfig", (_application, element) => {
       label: "Use D20 Blight",
       path: `modules/${moduleId}/icons/d20_blight.svg`,
     },
+    ...registeredFavicons.values(),
     { label: "Use Default", path: "" },
   ].map(({ label, path }) => {
     const button = element.ownerDocument.createElement("button");
@@ -167,6 +184,29 @@ Hooks.once("ready", () => {
   Hooks.on("createScene", refreshTitle);
   Hooks.on("updateScene", refreshTitle);
   Hooks.on("deleteScene", refreshTitle);
+
+  const module = game.modules.get(moduleId);
+  if (!module?.active) return;
+
+  const settings = game.settings;
+  const api: WorldTabTitleApi = {
+    registerFavicon({ id, label, path }) {
+      if (
+        ![id, label, path].every(
+          (value) => typeof value === "string" && value.trim(),
+        )
+      ) {
+        throw new TypeError(
+          "A favicon preset requires a non-empty id, label, and path.",
+        );
+      }
+      registeredFavicons.set(id, { label, path });
+    },
+    setTitleFormat: (format) => settings.set(moduleId, formatKey, format),
+    setFavicon: (path) => settings.set(moduleId, faviconKey, path),
+  };
+  module.api = api;
+  Hooks.callAll("worldTabTitleReady", api);
 });
 
 export {};

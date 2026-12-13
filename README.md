@@ -2,7 +2,7 @@
 
 A module for [Foundry VTT](https://foundryvtt.com/).
 
-Sets the browser tab title to the name of the current world. Optionally customize with other text and placeholders.
+Set the browser tab title to the name of the current world or anything else. Set a csutom favicon.
 
 > ℹ️ This module only exists because of this daft wee issue that's been open on Foundry's issue tracker since December 2024: [#11899 Set the Title to be the name of the currently launched world](https://github.com/foundryvtt/foundryvtt/issues/11899).
 
@@ -49,6 +49,38 @@ The default is `{world_name}`. Try `{world_name} — {user_name} @ {server_host}
 ## Customising the tab icon
 
 Under **Game Settings → World Tab Title → Favicon**, choose a D20 preview, use the file picker to select your own image, or choose the Foundry icon to restore the default. Save the settings to apply your choice.
+
+## API for systems, modules, and macros
+
+### Add a favicon preset
+
+Listen for `worldTabTitleReady` from your system or module script. It fires once per client when World Tab Title is enabled and has applied the saved world settings.
+
+```js
+Hooks.once("worldTabTitleReady", (api) => {
+  api.registerFavicon({
+    id: "my-system:lantern",
+    label: "Lantern",
+    path: "systems/my-system/assets/lantern.svg",
+  });
+});
+```
+
+Use a unique ID prefixed with your package ID and an image path your Foundry clients can access, such as `systems/my-system/assets/lantern.svg` or `modules/my-module/icons/lantern.png`. Registering the same ID again replaces its label and path. Presets appear the next time the favicon settings render. The GM chooses which favicon to save.
+
+### Change the world settings
+
+After startup, the same API is available as `game.modules.get("world-tab-title")?.api`. A GM macro can save and apply a format and favicon immediately.
+
+```js
+const api = game.modules.get("world-tab-title")?.api;
+if (api) {
+  await api.setTitleFormat("{world_name} — {scene_name}");
+  await api.setFavicon("systems/my-system/assets/lantern.svg");
+}
+```
+
+Both methods use Foundry's world settings permissions and resolve to the saved value. The title format keeps resolving its placeholders as players change scenes. Call `setFavicon("")` to restore the default icon or `setTitleFormat("{world_name}")` to restore the default format.
 
 ## Local development
 
