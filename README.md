@@ -4,6 +4,8 @@ A module for [Foundry VTT](https://foundryvtt.com/).
 
 Set the browser tab title to the name of the current world or anything else. Set a csutom favicon.
 
+![Screenshot showing title format and custom favicon settings](assets/screenshot.webp)
+
 > ℹ️ This module only exists because of this daft wee issue that's been open on Foundry's issue tracker since December 2024: [#11899 Set the Title to be the name of the currently launched world](https://github.com/foundryvtt/foundryvtt/issues/11899).
 
 ## Installation
