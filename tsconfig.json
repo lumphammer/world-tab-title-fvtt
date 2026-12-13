@@ -1,0 +1,12 @@
+{
+  "extends": "./packages/shared-fvtt-bits/dotfiles/import/tsconfig.fvtt.json",
+  "compilerOptions": {
+    "types": ["fvtt-types", "node", "vite/client"]
+  },
+  "include": [
+    "src",
+    "tasks.ts",
+    "vite.config.ts",
+    "packages/shared-fvtt-bits/src/ambient.ts"
+  ]
+}

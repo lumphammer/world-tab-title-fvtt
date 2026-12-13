@@ -1,0 +1,16 @@
+name: CI/CD
+
+on:
+  - push
+  - pull_request
+
+jobs:
+  ci-cd:
+    uses: lumphammer/gh-actions/.github/workflows/ci-cd-reusable.yml@2026-06-08.3
+    permissions:
+      contents: write
+    with:
+      manifest_file_name: module.json
+      package_id: set-page-title
+      release_to_bucket: false
+      foundry_package_release: false

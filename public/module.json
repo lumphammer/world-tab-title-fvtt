@@ -1,0 +1,20 @@
+{
+  "id": "set-page-title",
+  "title": "Set Page Title",
+  "description": "Sets the browser tab title when the game loads, with a customizable format that defaults to the world title.",
+  "version": "1.0.0",
+  "esmodules": ["setPageTitle.js"],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Lumphammer",
+      "url": "https://lumphammer.com"
+    }
+  ],
+  "url": "https://github.com/lumphammer/set-page-title-fvtt",
+  "manifest": "https://github.com/lumphammer/set-page-title-fvtt/releases/latest/download/module.json",
+  "download": "https://github.com/lumphammer/set-page-title-fvtt/releases/latest/download/set-page-title.zip"
+}
