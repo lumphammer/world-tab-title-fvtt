@@ -38,7 +38,7 @@ test("applies the title format on ready and when the setting changes", async () 
   hooks.get("init")();
   assert.equal(formatSetting.name, "Format");
   assert.equal(formatSetting.config, true);
-  assert.equal(formatSetting.scope, "user");
+  assert.equal(formatSetting.scope, "world");
   assert.equal(formatSetting.type, String);
   assert.equal(formatSetting.default, "{world_name}");
   assert.equal(document.title, "Foundry Virtual Tabletop");
