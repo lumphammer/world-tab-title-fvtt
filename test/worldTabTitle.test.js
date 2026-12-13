@@ -12,12 +12,12 @@ test("applies the title format on ready and when the setting changes", async () 
     version = "14.371";
     settings = {
       register(namespace, key, config) {
-        assert.equal(namespace, "set-page-title");
+        assert.equal(namespace, "world-tab-title");
         assert.equal(key, "format");
         formatSetting = config;
       },
       get(namespace, key) {
-        assert.equal(namespace, "set-page-title");
+        assert.equal(namespace, "world-tab-title");
         assert.equal(key, "format");
         return formatSetting.default;
       },
@@ -34,7 +34,7 @@ test("applies the title format on ready and when the setting changes", async () 
     },
   };
 
-  await import("../src/setPageTitle.ts");
+  await import("../src/worldTabTitle.ts");
   hooks.get("init")();
   assert.equal(formatSetting.name, "Format");
   assert.equal(formatSetting.config, true);

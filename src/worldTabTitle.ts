@@ -1,4 +1,4 @@
-const moduleId = "set-page-title";
+const moduleId = "world-tab-title";
 const formatKey = "format";
 const qualifiedFormatKey = `${moduleId}.${formatKey}`;
 
@@ -36,7 +36,7 @@ Hooks.once("init", () => {
       "Use any arbitrary text, and any of the following placeholders: " +
       "{world_name}, {world_id}, {user_name}, {system_name}, " +
       "{system_version}, {foundry_version}, or {server_host}.",
-    scope: "user",
+    scope: "world",
     config: true,
     type: String,
     default: "{world_name}",

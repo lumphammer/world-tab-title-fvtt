@@ -11,6 +11,6 @@ jobs:
       contents: write
     with:
       manifest_file_name: module.json
-      package_id: set-page-title
+      package_id: world-tab-title
       release_to_bucket: false
       foundry_package_release: false

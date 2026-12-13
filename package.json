@@ -1,11 +1,11 @@
 {
-  "name": "@lumphammer/set-page-title-fvtt",
+  "name": "@lumphammer/world-tab-title-fvtt",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite dev",
     "build": "vite build",
     "link": "tsx tasks.ts link",
     "typecheck": "tsc --noEmit",
