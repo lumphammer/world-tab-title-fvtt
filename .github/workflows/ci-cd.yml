@@ -10,7 +10,9 @@ jobs:
     permissions:
       contents: write
     with:
-      manifest_file_name: module.json
       package_id: world-tab-title
+      manifest_file_name: module.json
+      foundry_package_release: true
       release_to_bucket: false
-      foundry_package_release: false
+    secrets:
+      FOUNDRY_PACKAGE_RELEASE_TOKEN: ${{secrets.FOUNDRY_PACKAGE_RELEASE_TOKEN}}
