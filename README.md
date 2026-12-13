@@ -56,6 +56,12 @@ The default is `{world_name}`. Try `{world_name} — {user_name} @ {server_host}
 
 Save the settings to apply your choice.
 
+## Comments, feedback, bugs
+
+If you have a GitHub account, the best way to report a bug or make a feature request is through leaving an issue on the [issues tracker](https://github.com/lumphammer/world-tab-title-fvtt/issues).
+
+You can also find me on Discord (@n3dst4).
+
 ## API for systems, modules, and macros
 
 ### Add a favicon preset
