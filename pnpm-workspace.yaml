@@ -19,7 +19,7 @@ catalog:
   tsx: ^4.23.15
   typescript: 7.0.2
   vite: 8.4.1
-  vitest: ^3.2.4
+  vitest: ^5.1.2
 
 # Force one copy of each (e.g. vitest 3 would otherwise bring its own vite).
 overrides:
