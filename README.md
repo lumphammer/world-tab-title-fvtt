@@ -62,6 +62,10 @@ If you have a GitHub account, the best way to report a bug or make a feature req
 
 You can also find me on Discord (@n3dst4).
 
+## AI Policy
+
+AI is used to generate some of the code and to rummage around in Foundry to find the best way of doing certain things. All human-readable text is written by hand. The included favicon alternatives were made by me, in Inkscape.
+
 ## API for systems, modules, and macros
 
 ### Add a favicon preset
