@@ -135,6 +135,10 @@ Hooks.on("renderSettingsConfig", (_application, element) => {
       label: "Use D20 White",
       path: `modules/${moduleId}/icons/d20_white.svg`,
     },
+    {
+      label: "Use D20 Light on dark",
+      path: `modules/${moduleId}/icons/d20_light_on_dark.svg`,
+    },
     { label: "Use D20 Pride", path: `modules/${moduleId}/icons/d20_pride.svg` },
     {
       label: "Use D20 Sci-Fi",
@@ -143,6 +147,22 @@ Hooks.on("renderSettingsConfig", (_application, element) => {
     {
       label: "Use D20 Blight",
       path: `modules/${moduleId}/icons/d20_blight.svg`,
+    },
+    {
+      label: "Use D20 Dev",
+      path: `modules/${moduleId}/icons/d20_dev.svg`,
+    },
+    {
+      label: "Use D20 StarCops",
+      path: `modules/${moduleId}/icons/d20_starcops.svg`,
+    },
+    {
+      label: "Use D20 Camo",
+      path: `modules/${moduleId}/icons/d20_camo.svg`,
+    },
+    {
+      label: "Use D20 Magic",
+      path: `modules/${moduleId}/icons/d20_magic.svg`,
     },
     ...registeredFavicons.values(),
     { label: "Use Default", path: "" },
