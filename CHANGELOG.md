@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 1.8 (2026-12-14)
+## 1.9 (2026-12-14)
 
 - Add camo, dev, light-on-dark, magic, and starcops favicons.
 

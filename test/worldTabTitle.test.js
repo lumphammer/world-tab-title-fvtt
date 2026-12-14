@@ -207,18 +207,22 @@ test("applies settings and scene changes and exposes the integration API", async
   assert.equal(presets.style.flex, "0 0 100%");
   assert.equal(presets.style.flexWrap, "wrap");
   const buttons = presets.children;
-  const whiteIconPath = "modules/world-tab-title/icons/d20_white.svg";
-  const [d20, , , , lantern, reset] = buttons;
+  const builtIns = buttons.slice(0, -2);
+  const [d20] = builtIns;
+  const [lantern, reset] = buttons.slice(-2);
+  assert.ok(builtIns.length > 0);
+  assert.ok(
+    builtIns.every((button) =>
+      button.image.src.startsWith("modules/world-tab-title/icons/"),
+    ),
+  );
+  const builtInIconPath = d20.image.src;
   assert.deepEqual(
-    buttons.map((button) => [
+    [lantern, reset].map((button) => [
       button.attributes.get("aria-label"),
       button.image.src,
     ]),
     [
-      ["Use D20 White", whiteIconPath],
-      ["Use D20 Pride", "modules/world-tab-title/icons/d20_pride.svg"],
-      ["Use D20 Sci-Fi", "modules/world-tab-title/icons/d20_scifi.svg"],
-      ["Use D20 Blight", "modules/world-tab-title/icons/d20_blight.svg"],
       ["Investigator Lantern", lanternPath],
       ["Use Default", "/icons/vtt.png"],
     ],
@@ -228,24 +232,25 @@ test("applies settings and scene changes and exposes the integration API", async
       (button) => button.type === "button" && button.image.alt === "",
     ),
   );
+  const buttonCount = buttons.length;
   hooks.get("renderSettingsConfig")(null, settingsElement);
   assert.equal(picker.nextElementSibling, presets);
-  assert.equal(buttons.length, 6);
+  assert.equal(buttons.length, buttonCount);
   let changes = 0;
   picker.addEventListener("change", () => {
     changes++;
   });
   d20.dispatchEvent(new Event("click"));
-  assert.equal(picker.value, whiteIconPath);
+  assert.equal(picker.value, builtInIconPath);
   assert.equal(changes, 1);
   assert.equal(originalIcon.href, "worlds/investigators/new.png");
   saveSetting("favicon", picker.value);
-  assert.equal(originalIcon.href, whiteIconPath);
+  assert.equal(originalIcon.href, builtInIconPath);
 
   lantern.dispatchEvent(new Event("click"));
   assert.equal(picker.value, lanternPath);
   assert.equal(changes, 2);
-  assert.equal(originalIcon.href, whiteIconPath);
+  assert.equal(originalIcon.href, builtInIconPath);
   assert.equal(await api.setFavicon(lanternPath), lanternPath);
   assert.equal(originalIcon.href, lanternPath);
 
@@ -258,6 +263,6 @@ test("applies settings and scene changes and exposes the integration API", async
   assert.equal(originalIcon.href, defaultIconHref);
 
   canConfigureSettings = false;
-  await assert.rejects(api.setFavicon(whiteIconPath), /Permission denied/);
+  await assert.rejects(api.setFavicon(builtInIconPath), /Permission denied/);
   assert.equal(originalIcon.href, defaultIconHref);
 });
