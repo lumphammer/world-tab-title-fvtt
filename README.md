@@ -2,6 +2,8 @@
 
 A module for [Foundry VTT](https://foundryvtt.com/).
 
+[View module on Foundry website](https://foundryvtt.com/packages/world-tab-title).
+
 Set the browser tab title to the name of the current world or anything else. Set a csutom favicon.
 
 ![Screenshot showing title format and custom favicon settings](assets/screenshot.webp)
